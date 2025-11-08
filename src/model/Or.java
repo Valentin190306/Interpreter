@@ -3,8 +3,8 @@ package src.model;
 import java.util.Stack;
 
 public class Or implements Expression {
-    private Boolean leftExp = null;
     private Boolean rightExp = null;
+    private Boolean leftExp = null;
 
     @Override
     public void interpret(Stack<Boolean> context) throws Exception {

@@ -8,8 +8,8 @@ public class And implements Expression {
 
     @Override
     public void interpret(Stack<Boolean> context) throws Exception {
-        this.leftExp = context.pop();
         this.rightExp = context.pop();
+        this.leftExp = context.pop();
         try {
             context.push(leftExp && rightExp);
         } catch (Exception e) {
