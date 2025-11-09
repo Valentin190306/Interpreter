@@ -1,21 +1,19 @@
 package src.model;
 
-import java.util.Stack;
-
 public class Literal implements Expression {
-    private final Boolean state;
+    private String id;
 
-    public Literal(boolean state) {
-        this.state = state;
+    public Literal(String id) {
+        this.id = id;
     }
     
     @Override
-    public void interpret(Stack<Boolean> context) {
-        context.push(state);
+    public Boolean interpret(Context context) {
+        return context.getValue(id);
     }
 
     @Override
     public String toString() {
-        return state.toString();
+        return id.toString();
     }
 }

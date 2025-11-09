@@ -1,37 +1,57 @@
 package src.model;
 
-import java.util.ArrayList;
-import java.util.Stack;
-
 public class Parser {
-    private ArrayList<Expression> parseTree = new ArrayList<Expression>();
-
+    private String[] tokens;
+    private int currentIndex = 0;
+    private Expression root;
+    
     public Parser(String w) {
-        try {
-            for (String token : w.split(" ")) {
-                if      (token.equals("AND"))   parseTree.add(new And());
-                else if (token.equals("OR"))    parseTree.add(new Or());
-                else if (token.equals("NOT"))   parseTree.add(new Not());
-                else if (token.equals("t"))     parseTree.add(new Literal(true));
-                else if (token.equals("f"))     parseTree.add(new Literal(false));
-                else                            parseTree.add(new Literal(Boolean.valueOf(token)));
-            }
-        } catch (Exception e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }   
+        this.tokens = w.split(" ");
+        this.root = parseExpression();
+    }
+    
+    // Regla: Expression -> Term (OR Term)*
+    private Expression parseExpression() {
+        Expression left = parseTerm();
+        
+        while (currentIndex < tokens.length && tokens[currentIndex].equals("OR")) {
+            currentIndex++; // consume "OR"
+            Expression right = parseTerm();
+            left = new Or(left, right);
+        }
+        
+        return left;
+    }
+    
+    // Regla: Term -> Factor (AND Factor)*
+    private Expression parseTerm() {
+        Expression left = parseFactor();
+        
+        while (currentIndex < tokens.length && tokens[currentIndex].equals("AND")) {
+            currentIndex++; // consume "AND"
+            Expression right = parseFactor();
+            left = new And(left, right);
+        }
+        
+        return left;
+    }
+    
+    // Regla: Factor -> NOT Factor | Literal
+    private Expression parseFactor() {
+        String token = tokens[currentIndex++];
+        
+        if (token.equals("NOT")) {
+            Expression exp = parseFactor();
+            return new Not(exp);
+        }
+        else return new Literal(token);
+    }
+    
+    public boolean evaluate(Context context) {
+        return root.interpret(context);
     }
 
-    public boolean evaluate() {
-        Stack<Boolean> context = new Stack<Boolean>();
-        try {
-            for (Expression e : parseTree) {
-                e.interpret(context);
-            }
-            return context.pop();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return false;        
+    public String chainToString() {
+        return root.toString();
     }
 }

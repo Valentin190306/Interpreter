@@ -1,24 +1,20 @@
 package src.model;
 
-import java.util.Stack;
-
 public class And implements Expression {
-    private Boolean rightExp = null;
-    private Boolean leftExp = null;
+    private Expression left, right;
+
+    public And(Expression left, Expression right) {
+        this.left = left;
+        this.right = right;
+    }
 
     @Override
-    public void interpret(Stack<Boolean> context) throws Exception {
-        this.rightExp = context.pop();
-        this.leftExp = context.pop();
-        try {
-            context.push(leftExp && rightExp);
-        } catch (Exception e) {
-            throw new Exception("Evaluation failure: " + leftExp.toString() + " AND " + rightExp.toString());
-        }
+    public Boolean interpret(Context context) {
+        return (left.interpret(context) && right.interpret(context));
     }
 
     @Override
     public String toString() {
-        return "Evaluation: " + leftExp.toString() + " AND " + rightExp.toString();
+        return left.toString() + " AND " + right.toString();
     }
 }
